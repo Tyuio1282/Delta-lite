@@ -5,7 +5,8 @@ extern int delta_exec(const void *src, size_t len, char *err, size_t errsz);
 extern void drawing_attach(void *host);
 
 static UIWindow *W;
-static UIView *fab, *panel;
+static UIButton *fab;
+static UIView *panel;
 static UITextView *ed, *out;
 static UILabel *hud;
 
@@ -31,10 +32,7 @@ void delta_toast(const char *msg) {
         hud.text = m;
         hud.alpha = 1;
 
-        [UIView animateWithDuration:.35
-                              delay:1.6
-                            options:0
-                         animations:^{
+        [UIView animateWithDuration:.35 delay:1.6 options:0 animations:^{
             hud.alpha = 0;
         } completion:nil];
     });
@@ -47,8 +45,8 @@ void delta_toast(const char *msg) {
 
 + (void)exec {
     NSData *d = [ed.text dataUsingEncoding:NSUTF8StringEncoding];
-
     char e[2048] = {0};
+
     int r = delta_exec(d.bytes, d.length, e, sizeof e);
 
     out.text = r ? [NSString stringWithFormat:@"ERR %s", e] : @"OK - running";
@@ -138,7 +136,7 @@ void delta_ui_init(void) {
 
     fab = mkBtn(
         @"Δ",
-        CGRectMake(b.size.width - 64, b.size.height * 0.60, 50, 50),
+        CGRectMake(b.size.width - 64, b.size.height * .60, 50, 50),
         [UIColor colorWithRed:.42 green:1 blue:.62 alpha:1],
         @selector(open)
     );
@@ -157,13 +155,12 @@ void delta_ui_init(void) {
     const CGFloat PW = 372;
     const CGFloat PH = 470;
 
-    panel = [[UIView alloc]
-        initWithFrame:CGRectMake(
-            (b.size.width - PW) / 2,
-            (b.size.height - PH) / 2,
-            PW,
-            PH
-        )];
+    panel = [[UIView alloc] initWithFrame:CGRectMake(
+        (b.size.width - PW) / 2,
+        (b.size.height - PH) / 2,
+        PW,
+        PH
+    )];
 
     panel.backgroundColor = [UIColor colorWithRed:.06 green:.06 blue:.08 alpha:.94];
     panel.layer.cornerRadius = 16;
@@ -172,9 +169,7 @@ void delta_ui_init(void) {
 
     [vc.view addSubview:panel];
 
-    UILabel *title = [[UILabel alloc]
-        initWithFrame:CGRectMake(14, 6, 240, 34)];
-
+    UILabel *title = [[UILabel alloc] initWithFrame:CGRectMake(14, 6, 240, 34)];
     title.text = @"Δ DELTALITE";
     title.textColor = UIColor.whiteColor;
     title.font = [UIFont systemFontOfSize:14 weight:UIFontWeightHeavy];
@@ -188,20 +183,14 @@ void delta_ui_init(void) {
         @selector(close)
     )];
 
-    ed = [[UITextView alloc]
-        initWithFrame:CGRectMake(12, 44, PW - 24, 250)];
-
+    ed = [[UITextView alloc] initWithFrame:CGRectMake(12, 44, PW - 24, 250)];
     ed.backgroundColor = [UIColor colorWithWhite:1 alpha:.06];
     ed.textColor = [UIColor colorWithWhite:.92 alpha:1];
-
-    ed.font = [UIFont monospacedSystemFontOfSize:11.5
-                                          weight:UIFontWeightRegular];
-
+    ed.font = [UIFont monospacedSystemFontOfSize:11.5 weight:UIFontWeightRegular];
     ed.autocorrectionType = UITextAutocorrectionTypeNo;
     ed.spellCheckingType = UITextSpellCheckingTypeNo;
     ed.smartQuotesType = UITextSmartQuotesTypeNo;
     ed.smartDashesType = UITextSmartDashesTypeNo;
-
     ed.layer.cornerRadius = 10;
     ed.text = loadScript();
     ed.keyboardDismissMode = UIScrollViewKeyboardDismissModeOnDrag;
@@ -229,36 +218,26 @@ void delta_ui_init(void) {
         @selector(reset)
     )];
 
-    out = [[UITextView alloc]
-        initWithFrame:CGRectMake(12, 342, PW - 24, 116)];
-
+    out = [[UITextView alloc] initWithFrame:CGRectMake(12, 342, PW - 24, 116)];
     out.backgroundColor = [UIColor colorWithWhite:1 alpha:.05];
     out.textColor = [UIColor colorWithWhite:.8 alpha:1];
-
-    out.font = [UIFont monospacedSystemFontOfSize:11.5
-                                           weight:UIFontWeightRegular];
-
+    out.font = [UIFont monospacedSystemFontOfSize:11.5 weight:UIFontWeightRegular];
     out.editable = NO;
     out.layer.cornerRadius = 10;
     out.text = @"ready - press EXECUTE";
 
     [panel addSubview:out];
 
-    hud = [[UILabel alloc]
-        initWithFrame:CGRectMake(0, 60, b.size.width, 34)];
-
+    hud = [[UILabel alloc] initWithFrame:CGRectMake(0, 60, b.size.width, 34)];
     hud.textAlignment = NSTextAlignmentCenter;
     hud.textColor = UIColor.whiteColor;
-
     hud.font = [UIFont systemFontOfSize:15 weight:UIFontWeightBold];
-
     hud.layer.shadowOpacity = .8;
     hud.layer.shadowRadius = 4;
     hud.layer.shadowOffset = CGSizeZero;
-
     hud.alpha = 0;
 
     [vc.view addSubview:hud];
 
-    drawing_attach((void *)vc.view);
+    drawing_attach((__bridge void *)vc.view);
 }
