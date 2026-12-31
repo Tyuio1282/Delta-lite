@@ -22,8 +22,13 @@ workflows:
           mkdir -p "$CM_BUILD_DIR/bin"
           if [ ! -x "$CM_BUILD_DIR/bin/insert_dylib" ]; then
             rm -rf /tmp/id && git clone --depth 1 https://github.com/Tyilo/insert_dylib.git /tmp/id
-            make -C /tmp/id >/dev/null
-            cp /tmp/id/insert_dylib "$CM_BUILD_DIR/bin/insert_dylib"
+            if ! clang -O2 -o "$CM_BUILD_DIR/bin/insert_dylib" /tmp/id/insert_dylib/main.c; then
+              xcodebuild -project /tmp/id/insert_dylib.xcodeproj -target insert_dylib \
+                -configuration Release CONFIGURATION_BUILD_DIR=/tmp/id/out \
+                CODE_SIGNING_ALLOWED=NO build
+              cp /tmp/id/out/insert_dylib "$CM_BUILD_DIR/bin/insert_dylib"
+            fi
+            chmod +x "$CM_BUILD_DIR/bin/insert_dylib"
           fi
           "$CM_BUILD_DIR/bin/insert_dylib" 2>&1 | head -2 || true
           echo "toolchain ok"
